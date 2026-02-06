@@ -1,0 +1,10 @@
+# SPARK dataset: Space situational awareness with event camera data
+# Ground-based satellite detection using DVS event histograms (ON/OFF polarity)
+# Input: 2-channel event frame histograms generated via v2e from rendered sequences
+
+train: ./datasets/spark/train/images
+val: ./datasets/spark/valid/images
+test: ./datasets/spark/test/images
+
+nc: 1
+names: ['satellite']

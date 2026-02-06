@@ -557,13 +557,13 @@ def run(
         dynamic=False,  # dynamic batch size
 ):
     # PyTorch model
-    im = torch.zeros((batch_size, 3, *imgsz))  # BCHW image
+    im = torch.zeros((batch_size, 2, *imgsz))  # BCHW image
     model = attempt_load(weights, device=torch.device('cpu'), inplace=True, fuse=False)
     _ = model(im)  # inference
     model.info()
 
     # TensorFlow model
-    im = tf.zeros((batch_size, *imgsz, 3))  # BHWC image
+    im = tf.zeros((batch_size, *imgsz, 2))  # BHWC image
     tf_model = TFModel(cfg=model.yaml, model=model, nc=model.nc, imgsz=imgsz)
     _ = tf_model.predict(im)  # inference
 
