@@ -44,7 +44,7 @@ class Detect(nn.Module):
         super().__init__()
         self.nc = nc  # number of classes
         self.nl = len(ch)  # number of detection layers
-        self.reg_max = 16
+        self.reg_max = 4
         self.no = nc + self.reg_max * 4  # number of outputs per anchor
         self.inplace = inplace  # use inplace ops (e.g. slice assignment)
         self.stride = torch.zeros(self.nl)  # strides computed during build
@@ -78,7 +78,7 @@ class Detect(nn.Module):
         # ncf = math.log(0.6 / (m.nc - 0.999999)) if cf is None else torch.log(cf / cf.sum())  # nominal class frequency
         for a, b, s in zip(m.cv2, m.cv3, m.stride):  # from
             a[-1].bias.data[:] = 1.0  # box
-            b[-1].bias.data[:m.nc] = math.log(5 / m.nc / (640 / s) ** 2)  # cls (5 objects and 80 classes per 640 image)
+            b[-1].bias.data[:m.nc] = math.log(1 / m.nc / (640 / s) ** 2)  # cls (1 object per 640 image, sparse satellite scenes)
 
 
 class DDetect(nn.Module):
@@ -93,7 +93,7 @@ class DDetect(nn.Module):
         super().__init__()
         self.nc = nc  # number of classes
         self.nl = len(ch)  # number of detection layers
-        self.reg_max = 16
+        self.reg_max = 4
         self.no = nc + self.reg_max * 4  # number of outputs per anchor
         self.inplace = inplace  # use inplace ops (e.g. slice assignment)
         self.stride = torch.zeros(self.nl)  # strides computed during build
@@ -129,7 +129,7 @@ class DDetect(nn.Module):
         # ncf = math.log(0.6 / (m.nc - 0.999999)) if cf is None else torch.log(cf / cf.sum())  # nominal class frequency
         for a, b, s in zip(m.cv2, m.cv3, m.stride):  # from
             a[-1].bias.data[:] = 1.0  # box
-            b[-1].bias.data[:m.nc] = math.log(5 / m.nc / (640 / s) ** 2)  # cls (5 objects and 80 classes per 640 image)
+            b[-1].bias.data[:m.nc] = math.log(1 / m.nc / (640 / s) ** 2)  # cls (1 object per 640 image, sparse satellite scenes)
 
 
 class DualDetect(nn.Module):
@@ -144,7 +144,7 @@ class DualDetect(nn.Module):
         super().__init__()
         self.nc = nc  # number of classes
         self.nl = len(ch) // 2  # number of detection layers
-        self.reg_max = 16
+        self.reg_max = 4
         self.no = nc + self.reg_max * 4  # number of outputs per anchor
         self.inplace = inplace  # use inplace ops (e.g. slice assignment)
         self.stride = torch.zeros(self.nl)  # strides computed during build
@@ -189,10 +189,10 @@ class DualDetect(nn.Module):
         # ncf = math.log(0.6 / (m.nc - 0.999999)) if cf is None else torch.log(cf / cf.sum())  # nominal class frequency
         for a, b, s in zip(m.cv2, m.cv3, m.stride):  # from
             a[-1].bias.data[:] = 1.0  # box
-            b[-1].bias.data[:m.nc] = math.log(5 / m.nc / (640 / s) ** 2)  # cls (5 objects and 80 classes per 640 image)
+            b[-1].bias.data[:m.nc] = math.log(1 / m.nc / (640 / s) ** 2)  # cls (1 object per 640 image, sparse satellite scenes)
         for a, b, s in zip(m.cv4, m.cv5, m.stride):  # from
             a[-1].bias.data[:] = 1.0  # box
-            b[-1].bias.data[:m.nc] = math.log(5 / m.nc / (640 / s) ** 2)  # cls (5 objects and 80 classes per 640 image)
+            b[-1].bias.data[:m.nc] = math.log(1 / m.nc / (640 / s) ** 2)  # cls (1 object per 640 image, sparse satellite scenes)
 
 
 class DualDDetect(nn.Module):
@@ -207,7 +207,7 @@ class DualDDetect(nn.Module):
         super().__init__()
         self.nc = nc  # number of classes
         self.nl = len(ch) // 2  # number of detection layers
-        self.reg_max = 16
+        self.reg_max = 4
         self.no = nc + self.reg_max * 4  # number of outputs per anchor
         self.inplace = inplace  # use inplace ops (e.g. slice assignment)
         self.stride = torch.zeros(self.nl)  # strides computed during build
@@ -258,10 +258,10 @@ class DualDDetect(nn.Module):
         # ncf = math.log(0.6 / (m.nc - 0.999999)) if cf is None else torch.log(cf / cf.sum())  # nominal class frequency
         for a, b, s in zip(m.cv2, m.cv3, m.stride):  # from
             a[-1].bias.data[:] = 1.0  # box
-            b[-1].bias.data[:m.nc] = math.log(5 / m.nc / (640 / s) ** 2)  # cls (5 objects and 80 classes per 640 image)
+            b[-1].bias.data[:m.nc] = math.log(1 / m.nc / (640 / s) ** 2)  # cls (1 object per 640 image, sparse satellite scenes)
         for a, b, s in zip(m.cv4, m.cv5, m.stride):  # from
             a[-1].bias.data[:] = 1.0  # box
-            b[-1].bias.data[:m.nc] = math.log(5 / m.nc / (640 / s) ** 2)  # cls (5 objects and 80 classes per 640 image)
+            b[-1].bias.data[:m.nc] = math.log(1 / m.nc / (640 / s) ** 2)  # cls (1 object per 640 image, sparse satellite scenes)
 
 
 class TripleDetect(nn.Module):
@@ -276,7 +276,7 @@ class TripleDetect(nn.Module):
         super().__init__()
         self.nc = nc  # number of classes
         self.nl = len(ch) // 3  # number of detection layers
-        self.reg_max = 16
+        self.reg_max = 4
         self.no = nc + self.reg_max * 4  # number of outputs per anchor
         self.inplace = inplace  # use inplace ops (e.g. slice assignment)
         self.stride = torch.zeros(self.nl)  # strides computed during build
@@ -331,13 +331,13 @@ class TripleDetect(nn.Module):
         # ncf = math.log(0.6 / (m.nc - 0.999999)) if cf is None else torch.log(cf / cf.sum())  # nominal class frequency
         for a, b, s in zip(m.cv2, m.cv3, m.stride):  # from
             a[-1].bias.data[:] = 1.0  # box
-            b[-1].bias.data[:m.nc] = math.log(5 / m.nc / (640 / s) ** 2)  # cls (5 objects and 80 classes per 640 image)
+            b[-1].bias.data[:m.nc] = math.log(1 / m.nc / (640 / s) ** 2)  # cls (1 object per 640 image, sparse satellite scenes)
         for a, b, s in zip(m.cv4, m.cv5, m.stride):  # from
             a[-1].bias.data[:] = 1.0  # box
-            b[-1].bias.data[:m.nc] = math.log(5 / m.nc / (640 / s) ** 2)  # cls (5 objects and 80 classes per 640 image)
+            b[-1].bias.data[:m.nc] = math.log(1 / m.nc / (640 / s) ** 2)  # cls (1 object per 640 image, sparse satellite scenes)
         for a, b, s in zip(m.cv6, m.cv7, m.stride):  # from
             a[-1].bias.data[:] = 1.0  # box
-            b[-1].bias.data[:m.nc] = math.log(5 / m.nc / (640 / s) ** 2)  # cls (5 objects and 80 classes per 640 image)
+            b[-1].bias.data[:m.nc] = math.log(1 / m.nc / (640 / s) ** 2)  # cls (1 object per 640 image, sparse satellite scenes)
 
 
 class TripleDDetect(nn.Module):
@@ -352,7 +352,7 @@ class TripleDDetect(nn.Module):
         super().__init__()
         self.nc = nc  # number of classes
         self.nl = len(ch) // 3  # number of detection layers
-        self.reg_max = 16
+        self.reg_max = 4
         self.no = nc + self.reg_max * 4  # number of outputs per anchor
         self.inplace = inplace  # use inplace ops (e.g. slice assignment)
         self.stride = torch.zeros(self.nl)  # strides computed during build
@@ -415,13 +415,13 @@ class TripleDDetect(nn.Module):
         # ncf = math.log(0.6 / (m.nc - 0.999999)) if cf is None else torch.log(cf / cf.sum())  # nominal class frequency
         for a, b, s in zip(m.cv2, m.cv3, m.stride):  # from
             a[-1].bias.data[:] = 1.0  # box
-            b[-1].bias.data[:m.nc] = math.log(5 / m.nc / (640 / s) ** 2)  # cls (5 objects and 80 classes per 640 image)
+            b[-1].bias.data[:m.nc] = math.log(1 / m.nc / (640 / s) ** 2)  # cls (1 object per 640 image, sparse satellite scenes)
         for a, b, s in zip(m.cv4, m.cv5, m.stride):  # from
             a[-1].bias.data[:] = 1.0  # box
-            b[-1].bias.data[:m.nc] = math.log(5 / m.nc / (640 / s) ** 2)  # cls (5 objects and 80 classes per 640 image)
+            b[-1].bias.data[:m.nc] = math.log(1 / m.nc / (640 / s) ** 2)  # cls (1 object per 640 image, sparse satellite scenes)
         for a, b, s in zip(m.cv6, m.cv7, m.stride):  # from
             a[-1].bias.data[:] = 1.0  # box
-            b[-1].bias.data[:m.nc] = math.log(5 / m.nc / (640 / s) ** 2)  # cls (5 objects and 80 classes per 640 image)
+            b[-1].bias.data[:m.nc] = math.log(1 / m.nc / (640 / s) ** 2)  # cls (1 object per 640 image, sparse satellite scenes)
 
 
 class Segment(Detect):
@@ -776,7 +776,7 @@ if __name__ == '__main__':
     device = select_device(opt.device)
 
     # Create model
-    im = torch.rand(opt.batch_size, 3, 640, 640).to(device)
+    im = torch.rand(opt.batch_size, 2, 640, 640).to(device)
     model = Model(opt.cfg).to(device)
     model.eval()
 

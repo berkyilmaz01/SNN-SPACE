@@ -1,14 +1,24 @@
-# SU-YOLO: Spiking Neural Network for Efficient Underwater Object Detection [[Neurocomputing]](https://www.sciencedirect.com/science/article/pii/S0925231225009828?dgcid=coauthor)
+# SU-YOLO Space: SNN-based Satellite Detection with Event Camera Input
 
-[Chenyang Li](), [Wenxuan Liu](), [Guoqiang Gong](), [Xiaobo Ding]() and [Xian Zhong]()
+Adapted from [SU-YOLO](https://www.sciencedirect.com/science/article/pii/S0925231225009828) for ground-based space situational awareness (SSA) using event cameras (DVS).
 
+## Architecture Changes from Original SU-YOLO
 
-## Abstract
+| Component | Original (Underwater) | Space/Event Version |
+|---|---|---|
+| Input | 3ch RGB, 320x320 | 2ch ON/OFF event histogram, 640x640 |
+| Detection heads | 2 heads (stride 8, 16) | 3 heads: P1(stride-2, 32ch), P2(stride-4, 64ch), P3(stride-8, 256ch) |
+| reg_max | 16 | 4 (satellites span 1-5px, narrow size range) |
+| Preprocessing | Underwater denoiser (Denoise/FindPoints) | Local contrast normalization (suppress star background) |
+| Bias init | 5 objects/image | 1 object/image (sparse satellite scenes) |
+| DFL range | 0-64px | 0-16px at stride-4 |
 
-Underwater object detection is critical for oceanic research and industrial safety inspections. However, the complex optical environment and the limited resources of underwater equipment pose significant challenges to achieving high accuracy and low power consumption. To address these issues, we propose Spiking Underwater YOLO (SU-YOLO), a Spiking Neural Network (SNN) model. Leveraging the lightweight and energy-efficient properties of SNNs, SU-YOLO incorporates a novel spike-based underwater image denoising method based solely on integer addition, which enhances the quality of feature maps with minimal computational overhead. In addition, we introduce Separated Batch Normalization (SeBN), a technique that normalizes feature maps independently across multiple time steps and is optimized for integration with residual structures to capture the temporal dynamics of SNNs more effectively. The redesigned spiking residual blocks integrate the Cross Stage Partial Network (CSPNet) with the YOLO architecture to mitigate spike degradation and enhance the model's feature extraction capabilities. Experimental results on URPC2019 underwater dataset demonstrate that SU-YOLO achieves mAP of 78.8% with 6.97M parameters and an energy consumption of 2.98 mJ, surpassing mainstream SNN models in both detection accuracy and computational efficiency. These results underscore the potential of SNNs for engineering applications.
+## Key Design Decisions
 
-![](SU-YOLO.png)
-
+- **P1 head (stride-2, 320x320 feature map)**: Critical for ground-based SSA where satellites are 1-5 pixel point sources. A 3px satellite becomes ~1.5 feature pixels at P1.
+- **Dropped P4 (stride-16)**: No large objects exist in SSA domain. Reallocated compute to high-resolution heads.
+- **32 channels at P1**: Satellites are binary signals (event cluster vs background). Rich features unnecessary.
+- **Event camera advantage**: Stars are stationary (zero events), satellites move (clean ON/OFF spikes). SNR is orders of magnitude better than frame-based.
 
 ## Requirements
 
@@ -21,39 +31,31 @@ numpy >= 1.21.0
 spikingjelly >= 0.0.0.0.12
 ```
 
-
 ## Usage
 
-#### Installation
+### Installation
 ```shell
 pip install -r requirements.txt
 ```
 
-#### Training
-
+### Training
 ```shell
-python train.py --workers 4 --device 0 --batch 16 --data ./data/urpc.yaml --img 320 --cfg models/detect/su-yolo.yaml --name any-name --epochs 300 --time-step 4
+python train.py --workers 4 --device 0 --batch 8 --data ./data/spark.yaml --img 640 --cfg models/detect/su-yolo-event.yaml --name satellite-det --epochs 300 --time-step 4
 ```
 
-#### Testing
-
+### Testing
 ```shell
-python val.py --device 0 --batch 16 --data ./data/urpc.yaml --img 320 --name any-name --weights './checkpoint.pt'
+python val.py --device 0 --batch 16 --data ./data/spark.yaml --img 640 --name satellite-det --weights './checkpoint.pt'
 ```
 
+### Detection
+```shell
+python detect.py --device 0 --data ./data/spark.yaml --img 640 --weights './checkpoint.pt' --source ./path/to/event/frames
+```
 
-## Datasets
+## Dataset
 
-Please download in "YOLOv9" format.
-
-- [URPC2019](https://universe.roboflow.com/underwater-fish-f6cri/urpc2019-nrbk1)
-
-- [UDD](https://universe.roboflow.com/yuyutsu/udd-j8cpd)
-
-
-## Checkpoints
-- [Google Drive](https://drive.google.com/file/d/18pl_CDkm88momMpfn65ChOtsxUEf0xXb/view?usp=sharing)
-
+Event data pipeline: SPARK 3D renders -> Blender animation -> v2e (realistic DVS conversion) -> 2-channel ON/OFF histograms.
 
 ## Citation
 
@@ -71,10 +73,4 @@ author = {Chenyang Li and Wenxuan Liu and Guoqiang Gong and Xiaobo Ding and Xian
 }
 ```
 
-For help or issues using this git, please submit a GitHub issue.
-
-Thanks to [Chenyang Li](https://github.com/CaoJu600) for his great contribution to building this project.
-
-
-For other communications related to this git, please contact `chenyang@ctgu.edu.cn` and `lwxfight@126.com`.
-
+Based on SU-YOLO by [Chenyang Li](https://github.com/CaoJu600). Original contact: `chenyang@ctgu.edu.cn` and `lwxfight@126.com`.

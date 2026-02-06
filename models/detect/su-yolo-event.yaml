@@ -1,0 +1,60 @@
+# SU-YOLO Event: SNN-based satellite detection with event camera input
+# Architecture: P1(stride-2, 32ch) / P2(stride-4, 64ch) / P3(stride-8, 256ch)
+# Input: 2-channel ON/OFF event histogram at 640x640
+
+# parameters
+nc: 1  # number of classes (satellite)
+ch: 2  # input channels (ON/OFF event polarity)
+depth_multiple: 1.0  # model depth multiple
+width_multiple: 1.0  # layer channel multiple
+
+# anchors (number of detection heads)
+anchors: 3
+
+# backbone
+backbone:
+  [
+   # conv down
+   [-1, 1, SEncoder, [64, 3, 2]],  # 0-P1/2  (320x320 @ 640 input, 64ch) -- P1 tap
+
+   # elan-1 block
+   [-1, 1, BasicBlock1, [128, 128, 64, 1]],  # 1  (160x160, 128ch) -- P2 tap
+
+   # elan-2 block
+   [-1, 1, BasicBlock1, [256, 256, 128, 1]],  # 2  (80x80, 256ch) -- P3 tap
+
+   # elan-2 block
+   [-1, 1, BasicBlock1, [512, 512, 256, 1]],  # 3  (40x40, 512ch)
+  ]
+
+# head (top-down FPN: P3 -> P2 -> P1)
+head:
+  [
+    # transition block at deepest level
+   [ -1, 1, TransitionBlock, [ 512, 256 ] ],  # 4  (40x40, 512ch)
+
+    # --- P3 branch (stride 8, 80x80) ---
+    # up-concat merge with backbone layer 2
+   [ -1, 1, SUpsample, [ 2 ] ],               # 5  (80x80, 512ch)
+   [ [ -1, 2 ], 1, SConcat, [ 1 ] ],          # 6  cat -> 512+256=768ch, 80x80
+   [ -1, 1, BasicBlock2, [ 256, 256, 128, 1 ] ],  # 7  P3 feature (80x80, 256ch)
+
+    # --- P2 branch (stride 4, 160x160) ---
+    # upsample P3 and concat with backbone layer 1
+   [ -1, 1, SUpsample, [ 2 ] ],               # 8  (160x160, 256ch)
+   [ [ -1, 1 ], 1, SConcat, [ 1 ] ],          # 9  cat -> 256+128=384ch, 160x160
+   [ -1, 1, SConv, [64, 1, 1] ],              # 10 channel reduction 384->64 (1x1 conv)
+   [ -1, 1, BasicBlock2, [ 64, 64, 32, 1 ] ], # 11 P2 feature (160x160, 64ch)
+
+    # --- P1 branch (stride 2, 320x320) ---
+    # upsample P2 and concat with backbone layer 0
+   [ -1, 1, SUpsample, [ 2 ] ],               # 12 (320x320, 64ch)
+   [ [ -1, 0 ], 1, SConcat, [ 1 ] ],          # 13 cat -> 64+64=128ch, 320x320
+   [ -1, 1, SConv, [32, 1, 1] ],              # 14 channel reduction 128->32 (1x1 conv)
+   [ -1, 1, BasicBlock2, [ 32, 32, 16, 1 ] ], # 15 P1 feature (320x320, 32ch)
+
+    # --- Detection head ---
+    # SDDetect on P1(stride-2), P2(stride-4), P3(stride-8)
+   [ [ 15, 11, 7 ], 1, SDDetect, [ nc ] ],    # 16 SDDetect(P1, P2, P3) [32, 64, 256]ch
+
+  ]

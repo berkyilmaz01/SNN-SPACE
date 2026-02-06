@@ -1,16 +1,16 @@
-# YOLOv9
+# SU-YOLO: Original underwater detection config (kept for reference)
+# For space/event-based detection, use su-yolo-event.yaml instead
 
 # parameters
 nc: 4  # number of classes
+ch: 2  # input channels (event histogram ON/OFF)
 depth_multiple: 1.0  # model depth multiple
 width_multiple: 1.0  # layer channel multiple
-#activation: nn.LeakyReLU(0.1)
-#activation: nn.ReLU()
 
 # anchors
-anchors: 2
+anchors: 3
 
-# gelan backbone
+# backbone
 backbone:
   [
    # conv down
@@ -26,7 +26,7 @@ backbone:
    [-1, 1, BasicBlock1, [512, 512, 256, 1]],  # 3
   ]
 
-# gelan head
+# head
 head:
   [
     # elan-spp block
@@ -34,19 +34,24 @@ head:
 
     # up-concat merge
    [ -1, 1, SUpsample, [ 2 ] ],
-   [ [ -1, 2 ], 1, SConcat, [ 1 ] ],  # cat backbone P4
+   [ [ -1, 2 ], 1, SConcat, [ 1 ] ],  # cat backbone P3
 
     # elan-2 block
-   [ -1, 1, BasicBlock2, [ 256, 256, 128, 1 ] ],  # 7 (P3/16-medium)
+   [ -1, 1, BasicBlock2, [ 256, 256, 128, 1 ] ],  # 7 (P3/8-medium)
 
-    # avg-conv-down merge
-   [-1, 1, SConv, [256, 3, 2]],
-   [ [ -1, 4 ], 1, SConcat, [ 1 ] ],  # cat head P5
+    # up-concat merge for P2
+   [ -1, 1, SUpsample, [ 2 ] ],               # 8
+   [ [ -1, 1 ], 1, SConcat, [ 1 ] ],          # 9
+   [ -1, 1, SConv, [64, 1, 1] ],              # 10
+   [ -1, 1, BasicBlock2, [ 64, 64, 32, 1 ] ], # 11 (P2/4-small)
 
-    # elan-2 block
-   [ -1, 1, BasicBlock2, [ 256, 256, 128, 1 ] ],  # 10 (P4/32-large)
+    # up-concat merge for P1
+   [ -1, 1, SUpsample, [ 2 ] ],               # 12
+   [ [ -1, 0 ], 1, SConcat, [ 1 ] ],          # 13
+   [ -1, 1, SConv, [32, 1, 1] ],              # 14
+   [ -1, 1, BasicBlock2, [ 32, 32, 16, 1 ] ], # 15 (P1/2-tiny)
 
     # detect
-   [ [ 7, 10 ], 1, SDDetect, [ nc ] ],  # DDetect(P3, P4, P5)
+   [ [ 15, 11, 7 ], 1, SDDetect, [ nc ] ],    # SDDetect(P1, P2, P3)
 
   ]
