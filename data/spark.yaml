@@ -1,10 +1,19 @@
 # SPARK dataset: Space situational awareness with event camera data
 # Ground-based satellite detection using DVS event histograms (ON/OFF polarity)
-# Input: 2-channel event frame histograms generated via v2e from rendered sequences
+# Input: HDF5 event files (x, y, p, t) converted to 2-channel ON/OFF histograms
+#
+# Dataset layout:
+#   datasets/spark/train/
+#     events/           # one .h5 file per frame (contains x, y, p, t arrays)
+#       frame_0001.h5
+#       frame_0002.h5
+#     labels/           # YOLO-format labels (parallel to events/)
+#       frame_0001.txt
+#       frame_0002.txt
 
-train: ./datasets/spark/train/images
-val: ./datasets/spark/valid/images
-test: ./datasets/spark/test/images
+train: ./datasets/spark/train/events
+val: ./datasets/spark/valid/events
+test: ./datasets/spark/test/events
 
 nc: 1
 names: ['satellite']
